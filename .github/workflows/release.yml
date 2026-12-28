@@ -1,0 +1,43 @@
+name: release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    env:
+      KEY: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - run: rustup target add aarch64-linux-android armv7-linux-androideabi
+      - run: cargo install cargo-ndk --locked
+      - run: cargo ndk -t arm64-v8a -t armeabi-v7a --platform 26 -o ../app/src/main/jniLibs build --release
+        working-directory: rust
+      - name: Build signed APK
+        run: |
+          test -n "$KEY" || { echo "signing secrets are missing"; exit 1; }
+          echo "$KEY" | base64 -d > "$RUNNER_TEMP/netuner.jks"
+          chmod +x gradlew
+          ANDROID_KEYSTORE="$RUNNER_TEMP/netuner.jks" ./gradlew assembleRelease
+          cp app/build/outputs/apk/release/*.apk ../netuner-android.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android
+          path: netuner-android.apk
+  publish:
+    needs: [android]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+      - run: gh release create "$GITHUB_REF_NAME" netuner-* --repo "$GITHUB_REPOSITORY" --title "Netuner $GITHUB_REF_NAME (beta)" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}

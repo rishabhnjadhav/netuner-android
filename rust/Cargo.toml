@@ -1,0 +1,17 @@
+[package]
+name = "netuner-android"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+jni = "0.21"
+serde_json = "1"
+socket2 = "0.5"
+tokio = { version = "1", features = ["rt-multi-thread", "net", "io-util", "time", "sync", "macros"] }
+tun = { version = "0.8", features = ["async"] }
+ipstack = "1.0"
+
+[workspace]
