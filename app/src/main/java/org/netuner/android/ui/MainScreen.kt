@@ -191,7 +191,7 @@ private fun Header(phase: Engine.Phase, networks: Int) {
 }
 
 @Composable
-private fun CombinedSpeed(phase: Engine.Phase, stats: List<Stats>) {
+internal fun CombinedSpeed(phase: Engine.Phase, stats: List<Stats>) {
     val p = LocalPalette.current
     val down by animateFloatAsState(stats.sumOf { it.rateIn }.toFloat(), tween(800), label = "down")
     val up by animateFloatAsState(stats.sumOf { it.rateOut }.toFloat(), tween(800), label = "up")
@@ -245,7 +245,7 @@ fun iconFor(name: String): Int = when {
 }
 
 @Composable
-private fun ChartCard(stats: List<Stats>, history: Map<String, List<Float>>) {
+internal fun ChartCard(stats: List<Stats>, history: Map<String, List<Float>>) {
     val p = LocalPalette.current
     Card {
         Column {
@@ -263,7 +263,7 @@ private fun ChartCard(stats: List<Stats>, history: Map<String, List<Float>>) {
 }
 
 @Composable
-private fun NetworkCard(s: Stats, all: List<Stats>, index: Int, onLimit: (String, Double) -> Unit) {
+internal fun NetworkCard(s: Stats, all: List<Stats>, index: Int, onLimit: (String, Double) -> Unit) {
     val p = LocalPalette.current
     var picking by remember { mutableStateOf(false) }
     if (picking) {
@@ -373,7 +373,7 @@ private fun Metric(icon: Int, label: String, value: String, modifier: Modifier) 
 }
 
 @Composable
-private fun WaitingCard() {
+internal fun WaitingCard() {
     val p = LocalPalette.current
     Card {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -385,7 +385,7 @@ private fun WaitingCard() {
 }
 
 @Composable
-private fun IntroCard() {
+internal fun IntroCard() {
     val p = LocalPalette.current
     Card {
         Column {
@@ -471,7 +471,7 @@ private fun LimitChoice(label: String, selected: Boolean, onClick: () -> Unit) {
 }
 
 @Composable
-private fun LimitsCard() {
+internal fun LimitsCard() {
     val p = LocalPalette.current
     Card {
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -505,7 +505,7 @@ private fun LimitsCard() {
 }
 
 @Composable
-private fun SupportCard() {
+internal fun SupportCard() {
     val p = LocalPalette.current
     val uri = LocalUriHandler.current
     Card {
@@ -526,7 +526,7 @@ private fun SupportCard() {
 }
 
 @Composable
-private fun VersionLine(version: String, update: String?) {
+internal fun VersionLine(version: String, update: String?) {
     val p = LocalPalette.current
     val uri = LocalUriHandler.current
     Row(
@@ -606,7 +606,7 @@ private fun SettingRow(icon: Int, title: String, text: String, checked: Boolean,
 }
 
 @Composable
-private fun SettingsCard(
+internal fun SettingsCard(
     evenSplit: Boolean,
     onEvenSplit: (Boolean) -> Unit,
     useAllNetworks: Boolean,

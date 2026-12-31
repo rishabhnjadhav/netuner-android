@@ -12,7 +12,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import org.netuner.android.ui.MainScreen
+import org.netuner.android.ui.NetunerScreen
 import org.netuner.android.ui.NetunerTheme
 
 class MainActivity : ComponentActivity() {
@@ -51,7 +51,7 @@ class MainActivity : ComponentActivity() {
                 val autoPause by Engine.autoPause.collectAsState()
                 val onBoot by Engine.startOnBoot.collectAsState()
                 val update by Engine.update.collectAsState()
-                MainScreen(
+                NetunerScreen(
                     phase = phase,
                     stats = stats,
                     history = history,
