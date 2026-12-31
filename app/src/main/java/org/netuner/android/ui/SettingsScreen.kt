@@ -1,6 +1,17 @@
 package org.netuner.android.ui
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathOperation
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.selectable
@@ -11,7 +22,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.*
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.Role
@@ -64,40 +74,60 @@ private val LIMITATIONS = listOf(
     "Mobile data stays on" to "It counts against your plan. Some sites may ask you to log in again.",
 )
 
-/** A small preview of the theme; the chosen one gets an accent border. */
+private val THEMES = listOf("System" to "Follows your phone", "Light" to "Always light", "Dark" to "Pure black")
+
+/** One row, like the switches below it: a sliding thumb picks the theme. */
 @Composable
-private fun ThemeTile(name: String, chosen: Boolean, modifier: Modifier, onClick: () -> Unit) {
-    val light = Color(0xFFF4F4F6)
-    val dark = Color(0xFF000000)
-    val fill = when (name) {
-        "Light" -> Brush.linearGradient(listOf(light, light))
-        "Dark" -> Brush.linearGradient(listOf(dark, dark))
-        else -> Brush.horizontalGradient(0f to light, 0.5f to light, 0.5f to dark, 1f to dark)
-    }
-    val accent = MaterialTheme.colorScheme.primary
-    Column(
-        modifier.selectable(selected = chosen, role = Role.RadioButton, onClick = onClick),
-        horizontalAlignment = Alignment.CenterHorizontally,
+private fun ThemeRow(mode: String, onMode: (String) -> Unit) {
+    val index = THEMES.indexOfFirst { it.first == mode }.coerceAtLeast(0)
+    val thumb by animateDpAsState(48.dp * index, label = "theme")
+    val muted = LocalPalette.current.muted
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(LocalPalette.current.card)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column(
-            Modifier.fillMaxWidth().height(92.dp).clip(RoundedCornerShape(16.dp)).background(fill)
-                .border(
-                    if (chosen) 2.5.dp else 1.dp,
-                    if (chosen) accent else LocalPalette.current.muted.copy(alpha = 0.35f),
-                    RoundedCornerShape(16.dp),
-                )
-                .padding(14.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.SpaceBetween,
-        ) {
-            Box(Modifier.size(26.dp).clip(CircleShape).background(accent))
-            Box(Modifier.fillMaxWidth().height(14.dp).clip(RoundedCornerShape(5.dp)).background(Color(0x66808080)))
+        RowText("Theme", THEMES[index].second, Modifier.weight(1f))
+        Box(Modifier.clip(CircleShape).background(muted.copy(alpha = 0.16f)).padding(4.dp)) {
+            Box(Modifier.offset(x = thumb).size(48.dp, 40.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary))
+            Row {
+                THEMES.forEach { (name, _) ->
+                    val ink = if (name == mode) Color.White else muted
+                    Box(
+                        Modifier.size(48.dp, 40.dp).clip(CircleShape)
+                            .selectable(selected = name == mode, role = Role.RadioButton, onClick = { onMode(name) })
+                            .semantics { contentDescription = "$name theme" },
+                        contentAlignment = Alignment.Center,
+                    ) { ThemeIcon(name, ink) }
+                }
+            }
         }
-        Text(
-            name, Modifier.padding(top = 8.dp), fontSize = 14.sp,
-            color = if (chosen) accent else MaterialTheme.colorScheme.onSurface,
-            fontWeight = if (chosen) FontWeight.Bold else FontWeight.Normal,
-        )
+    }
+}
+
+/** Half disc for System, sun for Light, crescent for Dark. */
+@Composable
+private fun ThemeIcon(name: String, ink: Color) {
+    Canvas(Modifier.size(20.dp)) {
+        val r = size.width / 2
+        val line = 1.8.dp.toPx()
+        when (name) {
+            "System" -> {
+                drawCircle(ink, r - line / 2, style = Stroke(line))
+                drawArc(ink, 90f, 180f, useCenter = true, topLeft = Offset(line, line), size = Size(2 * (r - line), 2 * (r - line)))
+            }
+            "Light" -> {
+                drawCircle(ink, r * 0.42f)
+                for (i in 0 until 8) rotate(i * 45f) {
+                    drawLine(ink, Offset(r, 0f), Offset(r, r * 0.28f), line, StrokeCap.Round)
+                }
+            }
+            else -> {
+                val disc = Path().apply { addOval(Rect(center, r * 0.9f)) }
+                val bite = Path().apply { addOval(Rect(Offset(r * 1.45f, r * 0.62f), r * 0.78f)) }
+                drawPath(Path().apply { op(disc, bite, PathOperation.Difference) }, ink)
+            }
+        }
     }
 }
 
@@ -114,14 +144,7 @@ internal fun SettingsContent(
     startOnBoot: Boolean,
     onStartOnBoot: (Boolean) -> Unit,
 ) {
-    Column(Modifier.fillMaxWidth()) {
-        Text("Appearance", Modifier.padding(start = 6.dp, bottom = 8.dp), color = LocalPalette.current.muted, fontSize = 13.sp)
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            for (option in listOf("System", "Light", "Dark")) {
-                ThemeTile(option, option == mode, Modifier.weight(1f)) { onMode(option) }
-            }
-        }
-    }
+    ThemeRow(mode, onMode)
     Group("Merging") {
         Toggle("Split evenly", "Same share for every network, whatever its speed", evenSplit, onEvenSplit)
         Toggle("Use all networks", "Use IPv6 only if every network has it", useAllNetworks, onUseAllNetworks)
