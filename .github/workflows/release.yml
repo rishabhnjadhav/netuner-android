@@ -26,7 +26,7 @@ jobs:
           echo "$KEY" | base64 -d > "$RUNNER_TEMP/netuner.jks"
           chmod +x gradlew
           ANDROID_KEYSTORE="$RUNNER_TEMP/netuner.jks" ./gradlew assembleRelease
-          cp app/build/outputs/apk/release/*.apk ../netuner-android.apk
+          cp app/build/outputs/apk/release/*.apk netuner-android.apk
       - uses: actions/upload-artifact@v4
         with:
           name: android
