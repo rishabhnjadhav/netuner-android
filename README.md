@@ -1,7 +1,7 @@
 # Netuner
 
 <p align="center">
-  <img src="assets/netuner.svg" width="110" alt="Netuner logo" />
+  <img src="https://raw.githubusercontent.com/rishabhnjadhav/netuner/master/assets/netuner.svg" width="180" alt="Netuner" />
 </p>
 
 <h3 align="center">One connection is good. Multiple are better.</h3>
