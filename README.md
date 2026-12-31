@@ -1,11 +1,13 @@
- <p align="center">
-  <img src="https://raw.githubusercontent.com/rishabhnjadhav/netuner/master/assets/netuner.svg" width="180" alt="Netuner" />
-</p>
-
-<h1 align="center">Netuner for Android</h1>
+# Netuner
 
 <p align="center">
-  Your networks. Working together.
+  <img src="assets/netuner.svg" width="110" alt="Netuner logo" />
+</p>
+
+<h3 align="center">One connection is good. Multiple are better.</h3>
+
+<p align="center">
+  Combine multiple network interfaces into one intelligent connection experience.
 </p>
 
 <p align="center">
