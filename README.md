@@ -1,81 +1,95 @@
-# Netuner for Android
-
-<p align="center">
-  <img src="app/src/main/res/drawable/ic_launcher_foreground.xml" width="100" alt="Netuner" />
+ <p align="center">
+  <img src="https://raw.githubusercontent.com/rishabhnjadhav/netuner/master/assets/netuner.svg" width="180" alt="Netuner" />
 </p>
 
-<h3 align="center">Your networks. Working together.</h3>
+<h1 align="center">Netuner for Android</h1>
 
 <p align="center">
-  Bring Wi-Fi, mobile data and other available network connections together.
+  Your networks. Working together.
 </p>
 
 <p align="center">
-  <a href="https://github.com/rishabhnjadhav/netuner-android/releases">Downloads</a> ·
+  <a href="https://github.com/rishabhnjadhav/netuner-android/releases">Releases</a> ·
   <a href="https://github.com/rishabhnjadhav/netuner-android/issues">Issues</a> ·
-  <a href="https://github.com/rishabhnjadhav/netuner">Desktop</a>
+  <a href="https://github.com/rishabhnjadhav/netuner">Desktop Version</a>
 </p>
 
 ---
 
 ## What is Netuner?
 
-Netuner is an Android multi-network manager designed to use multiple available internet connections simultaneously.
+Netuner brings multiple network connections together.
 
-Built on Android's VPN framework and powered by a native Rust networking engine, Netuner distributes connections across network interfaces, monitors their availability and handles network failures.
+Use Wi-Fi, mobile data, and Ethernet as one coordinated connection instead of relying on a single network. Netuner manages available interfaces, distributes traffic, and helps maintain connectivity when a network becomes unavailable.
 
-Wi-Fi, mobile data, Ethernet. One connected experience.
+No external VPN server. No cloud account. Just your networks, working together.
 
 ## Features
 
-- **Multi-Network Support** — Use Wi-Fi, mobile data and Ethernet together.
-- **Intelligent Load Balancing** — Distribute connections based on network conditions.
-- **Automatic Failover** — Handle unavailable network paths and retry through alternatives.
-- **Live Network Monitoring** — Track interface availability and connectivity.
-- **Real-Time Statistics** — Monitor upload, download and individual interface activity.
-- **Bandwidth Limits** — Configure speed limits for individual networks.
-- **Automatic Pause** — Automatically pause under configured conditions.
-- **Quick Settings Tile** — Control Netuner directly from Android Quick Settings.
-- **Boot Integration** — Support for starting after device reboot.
-- **Native Rust Engine** — Networking and forwarding logic implemented in Rust.
+- **Multi-network support** — Wi-Fi, cellular, and Ethernet.
+- **Traffic distribution** — Forward traffic across available network interfaces.
+- **Automatic failover** — Adapt when a network becomes unavailable.
+- **Live monitoring** — Track network activity and connection statistics.
+- **Per-network controls** — Configure bandwidth limits for individual interfaces.
+- **Quick Settings tile** — Control Netuner directly from Android's notification shade.
+- **Automatic pause** — Pause when the required network conditions aren't met.
+- **Boot integration** — Option to resume operation after restarting your device.
 
 ## How it works
 
-Netuner uses Android's `VpnService` to capture application traffic and a native Rust engine to handle network forwarding.
+Netuner uses Android's `VpnService` to create a local VPN interface and capture device traffic.
 
-The engine uses Android network handles to bind outgoing sockets to their respective network connections.
+The native Rust networking engine handles packet forwarding and network selection. Kotlin manages the Android service and application interface, with JNI connecting the two layers.
 
-This allows traffic to be distributed across available interfaces while maintaining individual network monitoring and statistics.
+```text
+       Android Applications
+                │
+                ▼
+       Android VpnService
+                │
+                ▼
+        Native Rust Engine
+                │
+        ┌───────┼────────┐
+        ▼       ▼        ▼
+      Wi-Fi  Cellular  Ethernet
+        │       │        │
+        └───────┼────────┘
+                ▼
+             Internet
+```
 
 ## Requirements
 
-- Android 8.0 or later.
-- ARM64 or ARMv7 device.
-- Permission to establish an Android VPN connection.
+- Android device
+- Android 8.0 (API 26) or later
+- Network connections you want to use
+- VPN permission granted to Netuner
+
+Root access is not required.
 
 ## Getting started
 
 1. Download the latest APK from [Releases](https://github.com/rishabhnjadhav/netuner-android/releases).
-2. Install and open Netuner.
-3. Grant VPN permission when prompted.
-4. Start Netuner and monitor your available connections.
+2. Install Netuner on your Android device.
+3. Open the app and grant the requested VPN permission.
+4. Enable the available network interfaces.
+5. Start Netuner and monitor your connection.
 
 ## Technology
 
-- Kotlin
-- Jetpack Compose
-- Android VpnService
-- Rust
-- Tokio
-- JNI
-- Android Network APIs
+- **Kotlin** — Android application and service.
+- **Rust** — Native networking engine.
+- **JNI** — Kotlin and Rust integration.
+- **Android VpnService** — Local traffic interception.
+- **Android Connectivity APIs** — Network discovery and monitoring.
 
 ## Desktop version
 
-Netuner is also available for desktop platforms.
+Netuner is also available on desktop.
 
-→ [Netuner Desktop](https://github.com/rishabhnjadhav/netuner)
+[Explore Netuner for Desktop](https://github.com/rishabhnjadhav/netuner)
 
 ## License
 
-MIT License. See [LICENSE](LICENSE).
+See the [LICENSE](https://github.com/rishabhnjadhav/netuner-android/blob/master/LICENSE) file for details.
