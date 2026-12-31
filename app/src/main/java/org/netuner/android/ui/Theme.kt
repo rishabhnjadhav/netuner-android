@@ -44,8 +44,8 @@ private val LightPalette = Palette(
     good = Color(0xFF059669),
     warn = Color(0xFFD97706),
     bad = Color(0xFFDC2626),
-    backgroundTop = Color(0xFFF1F5FB),
-    backgroundBottom = Color(0xFFE2EAF6),
+    backgroundTop = Color(0xFFF4F4F6),
+    backgroundBottom = Color(0xFFF4F4F6),
     card = Color(0xFFFFFFFF),
     muted = Color(0xFF64748B),
 )
@@ -57,8 +57,8 @@ fun NetunerTheme(dark: Boolean = true, content: @Composable () -> Unit) {
     val palette = if (dark) DarkPalette else LightPalette
     val scheme = if (dark) {
         darkColorScheme(
-            primary = palette.good,
-            onPrimary = Color(0xFF052E22),
+            primary = Color(0xFF6366F1),
+            onPrimary = Color.White,
             background = palette.backgroundTop,
             surface = palette.card,
             onSurface = Color(0xFFE2E8F0),
@@ -66,7 +66,7 @@ fun NetunerTheme(dark: Boolean = true, content: @Composable () -> Unit) {
         )
     } else {
         lightColorScheme(
-            primary = palette.good,
+            primary = Color(0xFF4F46E5),
             onPrimary = Color.White,
             background = palette.backgroundTop,
             surface = palette.card,

@@ -1,6 +1,11 @@
 package org.netuner.android.ui
 
+import android.app.Activity
+import android.content.Context
 import androidx.activity.compose.BackHandler
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowCompat
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
@@ -26,6 +31,8 @@ private val Amber = Color(0xFFFBBF24)
 /** Two connections flowing into one. Tap to start or stop. */
 @Composable
 private fun MergeButton(phase: Engine.Phase, onToggle: () -> Unit) {
+    val foreground = MaterialTheme.colorScheme.onBackground
+    val idle = LocalPalette.current.muted
     val flow by rememberInfiniteTransition(label = "flow").animateFloat(
         initialValue = 64f, targetValue = 0f,
         animationSpec = infiniteRepeatable(tween(1200, easing = LinearEasing)), label = "dash",
@@ -33,7 +40,7 @@ private fun MergeButton(phase: Engine.Phase, onToggle: () -> Unit) {
     val on = phase == Engine.Phase.ON
     val accent = when (phase) {
         Engine.Phase.ON -> Indigo
-        Engine.Phase.OFF -> Color(0xFF2A2A2E)
+        Engine.Phase.OFF -> idle.copy(alpha = 0.45f)
         else -> Amber
     }
     Canvas(
@@ -51,7 +58,7 @@ private fun MergeButton(phase: Engine.Phase, onToggle: () -> Unit) {
             cubicTo(w * x, w * 0.46f, w * 0.5f, w * 0.4f, w * 0.5f, w * 0.56f)
             lineTo(w * 0.5f, w * 0.74f)
         }
-        val ink = if (phase == Engine.Phase.OFF) Color(0xFF8B8B92) else Color.White
+        val ink = if (phase == Engine.Phase.OFF) idle else foreground
         val dashes = if (on) PathEffect.dashPathEffect(floatArrayOf(40f, 24f), flow) else null
         for (x in listOf(0.29f, 0.71f)) {
             drawPath(branch(x), ink, style = Stroke(9.dp.toPx(), cap = StrokeCap.Round, pathEffect = dashes))
@@ -81,9 +88,24 @@ fun NetunerScreen(
 ) {
     var settings by remember { mutableStateOf(false) }
     BackHandler(enabled = settings) { settings = false }
+    val context = LocalContext.current
+    val prefs = remember { context.getSharedPreferences("ui", Context.MODE_PRIVATE) }
+    var mode by remember { mutableStateOf(prefs.getString("theme", null) ?: "Dark") }
+    val dark = when (mode) { "Light" -> false; "System" -> isSystemInDarkTheme(); else -> true }
+    val view = LocalView.current
+    SideEffect {
+        // Dark status bar icons on the light theme.
+        (context as? Activity)?.window?.let {
+            val bars = WindowCompat.getInsetsController(it, view)
+            bars.isAppearanceLightStatusBars = !dark
+            bars.isAppearanceLightNavigationBars = !dark
+        }
+    }
+    NetunerTheme(dark) {
+    CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onBackground) {
     val text = MaterialTheme.colorScheme.onBackground
     Column(
-        Modifier.fillMaxSize().background(Color.Black).safeDrawingPadding().padding(horizontal = 20.dp),
+        Modifier.fillMaxSize().background(LocalPalette.current.backgroundTop).safeDrawingPadding().padding(horizontal = 20.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -99,15 +121,13 @@ fun NetunerScreen(
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 if (settings) {
-                    SettingsCard(
+                    SettingsContent(
+                        mode, { mode = it; prefs.edit().putString("theme", it).apply() },
                         evenSplit, onEvenSplit, useAllNetworks, onUseAllNetworks,
                         autoPause, onAutoPause, startOnBoot, onStartOnBoot,
                     )
-                    IntroCard()
-                    LimitsCard()
-                    SupportCard()
                     VersionLine(version, update)
-                    Text("Netuner by Rishabh Jadhav", color = text.copy(alpha = 0.5f), fontSize = 12.sp)
+                    Text("Netuner by Rishabh Jadhav", color = LocalPalette.current.muted, fontSize = 12.sp)
                 } else {
                     Spacer(Modifier.height(8.dp))
                     MergeButton(phase, onToggle)
@@ -131,4 +151,6 @@ fun NetunerScreen(
             }
         }
     }
+}
+}
 }
