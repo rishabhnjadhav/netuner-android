@@ -14,8 +14,8 @@ android {
         applicationId = "org.netuner.android"
         minSdk = 26
         targetSdk = 36
-        versionCode = 5
-        versionName = "0.4.0"
+        versionCode = 6
+        versionName = "1.0"
     }
 
     // Releases are signed with the Netuner key when CI has it (ANDROID_KEYSTORE, from the repo's
