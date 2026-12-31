@@ -1,16 +1,20 @@
 # Netuner for Android
 
-\<p align="center">   \<img src="app/src/main/res/drawable/ic_launcher_foreground.xml" width="100" alt="Netuner" /> \</p>
+<p align="center">
+  <img src="app/src/main/res/drawable/ic_launcher_foreground.xml" width="100" alt="Netuner" />
+</p>
 
-\<h3 align="center">Your networks. Working together.\</h3>
+<h3 align="center">Your networks. Working together.</h3>
 
-\<p align="center">   Bring Wi-Fi, mobile data and other available network connections together. \</p>
+<p align="center">
+  Bring Wi-Fi, mobile data and other available network connections together.
+</p>
 
-\<p align="center">
-&#x20; \<a href="[https://github.com/rishabhnjadhav/netuner-android/releases](https://github.com/rishabhnjadhav/netuner-android/releases)">Downloads\</a> ·
-&#x20; \<a href="[https://github.com/rishabhnjadhav/netuner-android/issues](https://github.com/rishabhnjadhav/netuner-android/issues)">Issues\</a> ·
-&#x20; \<a href="[https://github.com/rishabhnjadhav/netuner](https://github.com/rishabhnjadhav/netuner)">Desktop\</a>
-\</p>
+<p align="center">
+  <a href="https://github.com/rishabhnjadhav/netuner-android/releases">Downloads</a> ·
+  <a href="https://github.com/rishabhnjadhav/netuner-android/issues">Issues</a> ·
+  <a href="https://github.com/rishabhnjadhav/netuner">Desktop</a>
+</p>
 
 ---
 
@@ -18,9 +22,9 @@
 
 Netuner is an Android multi-network manager designed to use multiple available internet connections simultaneously.
 
-It uses Android's VPN framework and a native Rust networking engine to distribute connections across network interfaces, monitor their availability and handle network failures.
+Built on Android's VPN framework and powered by a native Rust networking engine, Netuner distributes connections across network interfaces, monitors their availability and handles network failures.
 
-Whether you're connected to Wi-Fi, mobile data or Ethernet, Netuner helps make better use of your available connections.
+Wi-Fi, mobile data, Ethernet. One connected experience.
 
 ## Features
 
@@ -41,7 +45,7 @@ Netuner uses Android's `VpnService` to capture application traffic and a native 
 
 The engine uses Android network handles to bind outgoing sockets to their respective network connections.
 
-This allows connections to be distributed across available interfaces while maintaining individual network monitoring and statistics.
+This allows traffic to be distributed across available interfaces while maintaining individual network monitoring and statistics.
 
 ## Requirements
 
@@ -53,14 +57,14 @@ This allows connections to be distributed across available interfaces while main
 
 1. Download the latest APK from [Releases](https://github.com/rishabhnjadhav/netuner-android/releases).
 2. Install and open Netuner.
-3. Grant the VPN permission when prompted.
+3. Grant VPN permission when prompted.
 4. Start Netuner and monitor your available connections.
 
 ## Technology
 
 - Kotlin
 - Jetpack Compose
-- Android VPNService
+- Android VpnService
 - Rust
 - Tokio
 - JNI
